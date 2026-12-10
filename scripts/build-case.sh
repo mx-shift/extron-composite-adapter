@@ -44,4 +44,17 @@ for part in bottom top; do
         -o "$OUT/$NAME-$VERSION-case-$part.stl" case/case.scad
 done
 
+echo "== Installed check"
+# Re-import the exported STLs, put them back in their installed positions,
+# and check them against the board and connectors as well.
+"${OPENSCAD[@]}" -D 'part="installed"' \
+    -D "bottom_stl=\"$(realpath "$OUT")/$NAME-$VERSION-case-bottom.stl\"" \
+    -D "top_stl=\"$(realpath "$OUT")/$NAME-$VERSION-case-top.stl\"" \
+    -o "$OUT/installed-check.stl" case/case.scad >/dev/null 2>&1 || true
+if [[ -e $OUT/installed-check.stl ]]; then
+    echo "error: exported shells intersect the board or connectors when assembled (see $OUT/installed-check.stl)" >&2
+    exit 1
+fi
+echo "no collisions"
+
 ls -l "$OUT"

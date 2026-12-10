@@ -14,12 +14,17 @@
 //          "shells"   both shells assembled, without the board
 //          "check"    intersection of the case with the board and
 //                     connectors; must render empty
+//          "installed" like "check", but for exported STLs (bottom_stl,
+//                     top_stl) put back in their installed positions;
+//                     must render empty
 //
 // Coordinates: X/Y match the PCB with the origin at its lower-left corner as
 // seen from the top (KiCad x - 104.14, 114.3 - KiCad y). Z = 0 is the
 // underside of the case. All dimensions in mm.
 
 part = "assembly";
+bottom_stl = "";
+top_stl = "";
 
 /* [Fit] */
 clr        = 0.3;   // gap between board edge and walls
@@ -216,12 +221,18 @@ module connector_openings() {
     }
 }
 
+// Turns the top shell over for printing (roof on the bed). This is a
+// rotation, not a mirror, so the printed part is the shell itself; applying
+// it twice returns the original position.
+module print_flip() {
+    translate([0, y0 + y1, z_top]) rotate([180, 0, 0]) children();
+}
+
 // ----------------------------------------------------------------- parts ---
 if (part == "bottom") {
     bottom_shell();
 } else if (part == "top") {
-    // flip so the roof sits on the bed
-    translate([0, 0, z_top]) mirror([0, 0, 1]) top_shell();
+    print_flip() top_shell();
 } else if (part == "assembly" || part == "exploded") {
     lift = part == "exploded" ? 30 : 0;
     color("lightsteelblue") bottom_shell();
@@ -229,6 +240,11 @@ if (part == "bottom") {
     translate([0, 0, lift]) color("lightsteelblue", 0.6) top_shell();
 } else if (part == "shells") {
     color("lightsteelblue") { bottom_shell(); top_shell(); }
+} else if (part == "installed") {
+    intersection() {
+        union() { import(bottom_stl); print_flip() import(top_stl); }
+        union() { board_only(0.01); connectors(); }
+    }
 } else if (part == "check") {
     // Shrink the board slightly so its intended contact with the ledges
     // and clamp walls doesn't count as a collision.
