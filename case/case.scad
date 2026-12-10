@@ -12,8 +12,8 @@
 //          "assembly" both shells with the board and connector envelopes
 //          "exploded" as assembly, shells pulled apart
 //          "shells"   both shells assembled, without the board
-//          "check"    intersection of the case with the board and
-//                     connectors; must render empty
+//          "check"    intersection of the case with the board,
+//                     connectors and J3's mating plug; must render empty
 //          "installed" like "check", but for exported STLs (bottom_stl,
 //                     top_stl) put back in their installed positions;
 //                     must render empty
@@ -104,7 +104,16 @@ j2_slot_w = 13.5;
 // is oversized to pass the mating plug's body.
 j3_y = [2.54, 22.34];
 j3_h = 7.3;
-j3_notch = [1.6, 23.3, 14.0];  // mating plug (TE 284506-5) drawing not checked
+j3_notch = [1.6, 23.3, 14.0];
+
+// J3's mating plug, TE 284506-5 (customer drawing C-284506): 17.5 wide,
+// 11.1 tall, 15.5 long including the 6.6 mm nose that enters the header.
+// The nose is centred on the header contacts, 3.0 mm above the PCB, so
+// the plug body reaches 3.2 mm below the PCB top, past the bottom shell's
+// wall, which is cut away beneath it.
+j3_plug_y = [12.44 - 17.5 / 2, 12.44 + 17.5 / 2];
+j3_plug_z = [-3.2, 7.9];    // relative to the PCB top
+j3_plug_l = 8.9;            // body length outside the header
 
 
 module rounded_box(xa, xb, ya, yb, za, zb, r = corner_r) {
@@ -150,6 +159,13 @@ module connectors() {
     }
 }
 
+// Mating plugs, for the collision check only.
+module plugs() {
+    z = z_pcb_top;
+    color("green") box(-j3_plug_l, 0, j3_plug_y[0], j3_plug_y[1],
+                       z + j3_plug_z[0], z + j3_plug_z[1]);
+}
+
 // --------------------------------------------------------------- shells ----
 module bottom_shell() {
     difference() {
@@ -172,6 +188,9 @@ module bottom_shell() {
         }
         // board pocket between the ledges (keeps the walls clear of the PCB)
         box(-clr, pcb_w + clr, -clr, pcb_l + clr, z_pcb_bot, z_split + 1);
+        // left wall below J3's mating plug
+        box(x0 - 1, -clr + 0.01, j3_notch[0], j3_notch[1],
+            z_pcb_top + j3_plug_z[0] - notch_clr, z_split + 1);
         // insert holes
         for (x = boss_x, y = boss_y)
             translate([x, y, z_split - insert_h]) cylinder(d = insert_d, h = insert_h + 1);
@@ -243,7 +262,7 @@ if (part == "bottom") {
 } else if (part == "installed") {
     intersection() {
         union() { import(bottom_stl); print_flip() import(top_stl); }
-        union() { board_only(0.01); connectors(); }
+        union() { board_only(0.01); connectors(); plugs(); }
     }
 } else if (part == "check") {
     // Shrink the board slightly so its intended contact with the ledges
@@ -253,6 +272,7 @@ if (part == "bottom") {
         union() {
             board_only(0.01);
             connectors();
+            plugs();
         }
     }
 }

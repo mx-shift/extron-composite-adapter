@@ -121,12 +121,11 @@ Assembly: install the inserts in the bottom shell, drop the board in, lower
 the top shell over the connectors, and fit the screws.
 
 The connector openings are sized from the manufacturers' drawings. The
-`check` part in `case.scad` verifies that the case doesn't intersect the board
-or the connector bodies. Mating plugs with oversized bodies or overmolds may
-stop against the walls before fully seating: the RCA slots are 13.5 mm wide,
-leaving about 6 mm of each barrel outside the wall, and the audio plug opening
-is 21.7 × 14 mm. The audio plug opening was not checked against the mating
-plug's drawing. Adjust the parameters at the top of `case.scad` if needed.
+`check` part in `case.scad` verifies that the case doesn't intersect the board,
+the connector bodies, or J3's mating plug (TE 284506-5). RCA plugs with
+oversized bodies or overmolds may stop against the wall before fully seating:
+the slots are 13.5 mm wide, leaving about 6 mm of each barrel outside the
+wall. Adjust the parameters at the top of `case.scad` if needed.
 
 ## Building
 
