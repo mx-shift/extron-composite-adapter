@@ -100,11 +100,9 @@ j2_barrel_d = 8.3;
 j2_barrel_l = 8.5;
 j2_slot_w = 13.5;
 
-// J3: TE 284512-5 header, face flush with the left board edge. The opening
-// is oversized to pass the mating plug's body.
+// J3: TE 284512-5 header, face flush with the left board edge.
 j3_y = [2.54, 22.34];
 j3_h = 7.3;
-j3_notch = [1.6, 23.3, 14.0];
 
 // J3's mating plug, TE 284506-5 (customer drawing C-284506): 17.5 wide,
 // 11.1 tall, 15.5 long including the 6.6 mm nose that enters the header.
@@ -114,6 +112,10 @@ j3_notch = [1.6, 23.3, 14.0];
 j3_plug_y = [12.44 - 17.5 / 2, 12.44 + 17.5 / 2];
 j3_plug_z = [-3.2, 7.9];    // relative to the PCB top
 j3_plug_l = 8.9;            // body length outside the header
+
+// Opening for the plug body: y_min, y_max, height above the PCB top
+j3_notch = [j3_plug_y[0] - notch_clr, j3_plug_y[1] + notch_clr,
+            j3_plug_z[1] + notch_clr];
 
 
 module rounded_box(xa, xb, ya, yb, za, zb, r = corner_r) {
