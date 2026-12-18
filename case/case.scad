@@ -2,7 +2,8 @@
 //
 // Two shells split at the top surface of the PCB. The board drops into the
 // bottom shell and rests on ledges along its two short (connector-free)
-// edges; walls in the top shell clamp those same strips from above. Four M3
+// edges; walls in the top shell clamp those same strips from above, and
+// lips on those walls hang past the board's ends to stop it sliding. Four M3
 // screws pass through the top shell into heat-set inserts in the bottom
 // shell. The bottom shell has ears for screwing the case to a surface.
 //
@@ -43,6 +44,12 @@ corner_r   = 2.0;
 // Bare strips along the short edges that the ledges and clamp walls touch.
 strip_lo   = 1.2;   // Y 0 .. 1.2 (J3 starts at Y 1.41)
 strip_hi   = 1.3;   // Y 62.2 .. 63.5 (J1 courtyard ends at Y 61.58)
+// Lips on the top shell's clamp walls that hang down past the board's
+// short edges, down to the bottom of the board, so it can't slide along
+// its length. They fit beside the bottom shell's screw bosses (0.2 mm
+// gap), so the bottom shell needs no change.
+lip_t      = 0.8;
+lip_side   = 0.2;   // gap to the bottom shell's side walls
 
 /* [Fasteners] */
 boss_d     = 8.0;
@@ -213,6 +220,10 @@ module top_shell() {
             // clamp walls pressing on the board's short-edge strips
             box(x0, x1, -clr, strip_lo, zb, z_top);
             box(x0, x1, pcb_l - strip_hi, pcb_l + clr, zb, z_top);
+            // end stops past the board's short edges
+            for (y = [-clr - lip_t, pcb_l + clr])
+                box(-clr + lip_side, pcb_w + clr - lip_side, y, y + lip_t,
+                    z_pcb_bot, zb + 0.01);
             // screw bosses
             for (x = boss_x, y = boss_y)
                 translate([x, y, zb]) cylinder(d = boss_d, h = z_top - zb);

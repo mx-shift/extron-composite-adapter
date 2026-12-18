@@ -98,7 +98,8 @@ into DigiKey's BOM Manager. You'll also need:
 
 `case/case.scad` is a two-part, 3D-printable case. The bottom shell holds the
 board on ledges along its two connector-free edges, and walls inside the top
-shell clamp the same strips from above. The top shell's side walls have
+shell clamp the same strips from above. Lips on those walls hang down past the
+ends of the board so it can't slide along its length. The top shell's side walls have
 openings for the connectors. Ears on the bottom shell let you screw the case
 to a surface. Assembled, it measures 47.8 × 84.1 × 30.6 mm (104 mm long
 including the ears).
