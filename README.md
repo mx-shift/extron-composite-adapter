@@ -119,7 +119,9 @@ Printing: PLA or PETG, 0.2 mm layers, no supports. Print the bottom shell
 floor-down and the top shell roof-down, as exported.
 
 Assembly: install the inserts in the bottom shell, drop the board in, lower
-the top shell over the connectors, and fit the screws.
+the top shell over the connectors, and fit the screws. The top shell's screw
+bosses stop 1.5 mm short of the bottom shell's, so plastic pushed up around
+the inserts doesn't hold the shells apart; there's no need to trim it.
 
 The connector openings are sized from the manufacturers' drawings. The
 `check` part in `case.scad` verifies that the case doesn't intersect the board,

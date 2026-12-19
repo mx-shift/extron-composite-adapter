@@ -56,6 +56,9 @@ stop_clr   = 0.5;   // gap to the bottom shell's screw bosses
 boss_d     = 8.0;
 insert_d   = 4.0;   // M3 heat-set insert hole (use ~2.6 to self-tap)
 insert_h   = 6.0;
+boss_gap   = 1.5;   // top shell bosses stop short of the joint, leaving
+                    // room for plastic pushed up around the inserts
+boss_relief_d = 7.0; // that room also reaches into the end walls
 screw_d    = 3.4;   // M3 clearance
 head_d     = 6.5;   // M3 socket head counterbore
 head_h     = 3.5;
@@ -226,13 +229,15 @@ module top_shell() {
                 box(boss_x[0] + boss_d / 2 + stop_clr,
                     boss_x[1] - boss_d / 2 - stop_clr,
                     y, y + stop_t, z_pcb_bot, z_top);
-            // screw bosses
+            // screw bosses, stopping short of the bottom shell's bosses
             for (x = boss_x, y = boss_y)
-                translate([x, y, zb]) cylinder(d = boss_d, h = z_top - zb);
+                translate([x, y, zb + boss_gap])
+                    cylinder(d = boss_d, h = z_top - zb - boss_gap);
         }
-        // screw clearance and head counterbores
+        // screw clearance, insert relief and head counterbores
         for (x = boss_x, y = boss_y) translate([x, y, 0]) {
             translate([0, 0, zb - 1]) cylinder(d = screw_d, h = z_top);
+            translate([0, 0, zb - 1]) cylinder(d = boss_relief_d, h = boss_gap + 1);
             translate([0, 0, z_top - head_h]) cylinder(d = head_d, h = head_h + 1);
         }
         connector_openings();
